@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}}</title>
+</head>
+<body>
+    <div>
+        <h1>{{title}}</h1>
+    </div>
+
+    <form action="" method='post' enctype="multipart/form-data">
+        {% csrf_token %}
+        <label for="Genre" name="genre">Genre</label><br>
+        <select name="genre_id" >
+            <option value="">-- Choose genre -- </option>
+            {% for genre in genres %}
+            <option value="{{genre.pk}}" {% if genre.pk == movie.genre.pk %}selected{% endif %}>{{genre.name}}</option>
+            {% endfor %}
+        </select> <br>
+        <label for="" name='title'>Title</label> <br>
+        <input type="text" name="title" value="{{movie.title}}" id=""> <br>
+
+        <label for="" name='rating'>rating</label> <br>
+        <input type="number" name="rating" id="" min='0' max='10' step='0.1' value="{{movie.rating}}"> <br>
+
+        <label for="" name='duration'>duration</label> <br>
+        <input type="number" name="duration" id="" min='0' value="{{movie.duration}}"> <br>
+
+        <label for="" name='for_kids'>for kids</label> <br>
+        <input type="checkbox" name="for_kids" {% if movie.for_kids %}checked{% endif %} id=""> <br>
+
+        <label for="" name='year'>year</label> <br>
+        <input type="number" name="year" id="" min='0' value="{{movie.year}}"> <br>
+
+        <label for="" name='poster'>poster</label> <br>
+        <input type="file" name="poster" > <br>
+        <button type='submit'>Save</button>
+    </form>
+</body>
+</html>

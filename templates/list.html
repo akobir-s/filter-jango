@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie List</title>
+</head>
+<body>
+    <div>
+        <form action="" method='get'>
+            <input value="{{request.GET.q}}" name='q' type="text" placeholder="Search movie ... ">
+            <button type="submit">Search</button>
+        </form>
+    </div>
+         <a href="{% url "create_movie"  %}">Create</a>
+
+    <h1>Movie List</h1>
+    
+    {%for movie in movies%}
+        <div>
+            {% if movie.poster %}
+                <img src="{{movie.poster.url}}" alt="{{movie.title}}">
+            {% endif %}
+                <p>Not POSTER </p>
+            <div>
+                <p>Title {{movie.title}}</p>
+                <p>Year {{movie.year}}</p>
+                <p>duration {{movie.duration}}</p>
+                <p>rating {{movie.rating}}</p>
+                <p>For kids {{movie.for_kids}}</p>
+                <p>Genre {{movie.genre.name}}</p>
+            <a href="{% url "update_movie" movie.pk %}">Update</a>
+            <a href="{% url "delete_movie" movie.pk %}">Delete</a>
+            
+
+            </div>
+        </div>
+    {% empty %}
+            <p>Not movies yet</p>
+            <a href="{% url "create_movie" %}">Add first one</a>
+    {% endfor %}
+
+</body>
+</html>
