@@ -1,44 +1,121 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Movie List</title>
-</head>
-<body>
-    <div>
-        <form action="" method='get'>
-            <input value="{{request.GET.q}}" name='q' type="text" placeholder="Search movie ... ">
-            <button type="submit">Search</button>
-        </form>
+{% extends "base.html" %}
+
+{% block title %}Movie List{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <p class="eyebrow">Now showing · {{ movies|length }} film{{ movies|length|pluralize }}</p>
+    <h1 class="hero__title">What are we <em>watching</em> tonight?</h1>
+    <p class="hero__sub">Search the collection, narrow it by genre and era, and pick the film that fits the mood.</p>
+</section>
+
+<form action="" method="get" class="filters">
+    <div class="filters__search">
+        <svg class="filters__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input value="{{request.GET.q}}" name="q" type="text" placeholder="Search movies by title…" class="input input--search" aria-label="Search movies">
     </div>
-         <a href="{% url "create_movie"  %}">Create</a>
 
-    <h1>Movie List</h1>
-    
-    {%for movie in movies%}
-        <div>
-            {% if movie.poster %}
-                <img src="{{movie.poster.url}}" alt="{{movie.title}}">
+    <div class="filters__row">
+        <label class="field">
+            <span class="field__label">Genre</span>
+            <select name="genre_id" class="input select">
+                <option value="">All genres</option>
+                {% for genre in genres %}
+                    <option value="{{genre.pk}}" {% if genre.pk == selected_genre %}selected{% endif %}>{{genre.name}}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label class="field field--year">
+            <span class="field__label">From year</span>
+            <input value="{{request.GET.from_year}}" type="number" min="1900" name="from_year" placeholder="1900" class="input">
+        </label>
+
+        <label class="field field--year">
+            <span class="field__label">To year</span>
+            <input value="{{request.GET.to_year}}" type="number" min="1900" name="to_year" placeholder="2026" class="input">
+        </label>
+
+        <label class="field">
+            <span class="field__label">Sort by</span>
+            <select name="order" class="input select">
+                <option value="">Default</option>
+                <option value="rating" {% if request.GET.order == 'rating' %}selected{% endif %}>Top rated</option>
+                <option value="year" {% if request.GET.order == 'year' %}selected{% endif %}>Newest</option>
+            </select>
+        </label>
+
+        <label class="chip-toggle" for="for_kids">
+            <input type="checkbox" id="for_kids" name="for_kids" value="1" {% if request.GET.for_kids %}checked{% endif %}>
+            <span class="chip-toggle__ui">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 14.5a4.5 4.5 0 0 0 7 0"/></svg>
+                For kids
+            </span>
+        </label>
+
+        <div class="filters__actions">
+            <button type="submit" class="btn btn--gold">Search</button>
+            {% if request.GET %}
+                <a href="{% url 'list_movie' %}" class="btn btn--ghost">Reset</a>
             {% endif %}
-                <p>Not POSTER </p>
-            <div>
-                <p>Title {{movie.title}}</p>
-                <p>Year {{movie.year}}</p>
-                <p>duration {{movie.duration}}</p>
-                <p>rating {{movie.rating}}</p>
-                <p>For kids {{movie.for_kids}}</p>
-                <p>Genre {{movie.genre.name}}</p>
-            <a href="{% url "update_movie" movie.pk %}">Update</a>
-            <a href="{% url "delete_movie" movie.pk %}">Delete</a>
-            
-
-            </div>
         </div>
-    {% empty %}
-            <p>Not movies yet</p>
-            <a href="{% url "create_movie" %}">Add first one</a>
-    {% endfor %}
+    </div>
+</form>
 
-</body>
-</html>
+<section class="grid">
+    {% for movie in movies %}
+        <article class="card" style="--i: {{ forloop.counter0 }}">
+            <div class="card__poster">
+                {% if movie.poster %}
+                    <img src="{{movie.poster.url}}" alt="{{movie.title}}" loading="lazy">
+                {% else %}
+                    <div class="card__noposter">
+                        <span class="card__initial">{{ movie.title|slice:":1"|upper }}</span>
+                        <span class="card__noposter-label">No poster</span>
+                    </div>
+                {% endif %}
+
+                <span class="rating" style="--r: {{ movie.rating }}">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>
+                    {{movie.rating}}
+                </span>
+                {% if movie.for_kids %}
+                    <span class="badge-kids">Kids</span>
+                {% endif %}
+
+                <div class="card__actions">
+                    <a href="{% url 'update_movie' movie.pk %}" class="iconbtn" title="Edit {{movie.title}}" aria-label="Edit {{movie.title}}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
+                    </a>
+                    <a href="{% url 'delete_movie' movie.pk %}" class="iconbtn iconbtn--danger" title="Delete {{movie.title}}" aria-label="Delete {{movie.title}}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="card__body">
+                <h2 class="card__title">{{movie.title}}</h2>
+                <p class="card__meta">
+                    <span>{{movie.year}}</span>
+                    <span class="dot" aria-hidden="true"></span>
+                    <span>{{movie.duration}} min</span>
+                    {% if movie.genre %}
+                        <span class="dot" aria-hidden="true"></span>
+                        <span class="card__genre">{{movie.genre.name}}</span>
+                    {% endif %}
+                </p>
+                <div class="meter" style="--r: {{ movie.rating }}" aria-hidden="true"><span></span></div>
+            </div>
+        </article>
+    {% empty %}
+        <div class="empty">
+            <div class="empty__reel" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="7" r="2"/><circle cx="12" cy="17" r="2"/><circle cx="7" cy="12" r="2"/><circle cx="17" cy="12" r="2"/></svg>
+            </div>
+            <h2 class="empty__title">No movies yet</h2>
+            <p class="empty__text">Nothing matches right now. Change the filters or start the collection.</p>
+            <a href="{% url 'create_movie' %}" class="btn btn--gold">Add the first one</a>
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}

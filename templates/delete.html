@@ -1,17 +1,31 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <form action="" method='post'>
-        {% csrf_token %}
-        <p>are u sure to delete this movie {{movie.title}}</p>
-        <button type='submit'>delete</button>
-    </form>
-            <a href="{% url "list_movie"  %}">Cancel</a>
+{% extends "base.html" %}
 
-</body>
-</html>
+{% block title %}Delete {{movie.title}}{% endblock %}
+
+{% block content %}
+<section class="confirm-wrap">
+    <form action="" method="post" class="panel confirm">
+        {% csrf_token %}
+        <div class="confirm__poster">
+            {% if movie.poster %}
+                <img src="{{movie.poster.url}}" alt="{{movie.title}}">
+            {% else %}
+                <div class="card__noposter">
+                    <span class="card__initial">{{ movie.title|slice:":1"|upper }}</span>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="confirm__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+        </div>
+        <h1 class="panel__title">Delete this movie?</h1>
+        <p class="confirm__text"><strong>{{movie.title}}</strong> will be removed from the collection. You can’t undo this.</p>
+
+        <div class="form-actions form-actions--center">
+            <a href="{% url 'list_movie' %}" class="btn btn--ghost">Cancel</a>
+            <button type="submit" class="btn btn--danger">Yes, delete</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -4,14 +4,36 @@ from .models import Genre, Movie
 
 
 def list_movie(request):
+    genres = Genre.objects.all()
     movies = Movie.objects.all()
     q = request.GET.get('q', '').strip()
-    print(q)
     if q:
         movies = movies.filter(title__icontains=q)
 
+    genre = request.GET.get('genre_id', '')
+    print(genre, 'genre====')
+    if genre.isdigit():  
+        genre = int(genre)
+        movies = movies.filter(genre__id = genre)
+
+    from_year = request.GET.get('from_year') #2001 
+    if from_year:
+        movies = movies.filter(year__gte = from_year)
     
-    return render(request, 'list.html', {'movies': movies})
+    to_year = request.GET.get('to_year') #2022 
+    if to_year:
+        movies = movies.filter(year__lte = to_year)
+
+    if request.GET.get('for_kids'):
+        movies = movies.filter(for_kids = True)
+
+    order = request.GET.get('order')
+    if order=='rating':
+        movies = movies.order_by('-rating')
+    elif order=='year':
+        movies = movies.order_by('-year')
+
+    return render(request, 'list.html', {'movies': movies, 'genres': genres, 'selected_genre':genre})
 
 def create_movie(request):
     genres = Genre.objects.all()
@@ -56,3 +78,9 @@ def delete_movie(request, pk):
         movie.delete()
         return redirect('list_movie')
     return render(request, 'delete.html', {'movie': movie})
+
+def detail_genre(request, pk):
+    genre = get_object_or_404(Genre, pk=pk)
+    genre_movies = genre.movies.all()
+
+    return render(request, 'genre_detail.html', {'genre': genre, 'genre_movies': genre_movies })
