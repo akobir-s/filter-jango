@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Genre, Movie
-
-
+from django.db.models import Count, Min, Max, Avg
+from django.contrib.auth.decorators import login_required
 
 def list_movie(request):
     genres = Genre.objects.all()
@@ -33,8 +33,25 @@ def list_movie(request):
     elif order=='year':
         movies = movies.order_by('-year')
 
+    stats = movies.aggregate(count=Count('id'), mx_rating=Max('rating'), avg_duration=Avg('duration'))
+    print(stats, '------------')
+
+    # select count(id), max(rating) from movies 
+
+    stats_genre = genres.annotate(count=Count('movies__id'))
+    for s in stats_genre:
+        print(f'{s.name} --> {s.count}')
+
+    # select count(m.id) from genres as g 
+    # join movies as m on m.genre_id = g.id
+    # group by g.id, g.name
+    print(stats_genre, '------------')
+
+    
     return render(request, 'list.html', {'movies': movies, 'genres': genres, 'selected_genre':genre})
 
+
+@login_required
 def create_movie(request):
     genres = Genre.objects.all()
     if request.method == 'POST':

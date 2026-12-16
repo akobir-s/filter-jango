@@ -21,6 +21,17 @@
             </span>
             <span class="brand__name">Marquee</span>
         </a>
+        {% if user.is_authenticated %}
+        <p>Username: {{user.username}}</p>
+        <form action="{% url "logout" %}" method='post'>
+            {% csrf_token %}
+            <button type='submit'>Logout</button>
+        </form>
+        {% else %}
+            <a href="{% url "login" %}">Login</a>
+            <a href="{% url "register" %}">Register</a>
+
+        {% endif %}
         <nav class="topbar__nav">
             <a href="{% url 'list_movie' %}" class="navlink">Browse</a>
             <a href="{% url 'create_movie' %}" class="btn btn--gold btn--sm">
@@ -31,7 +42,7 @@
     </header>
 
     <main class="page">
-        {% block content %}{% endblock %}
+        {% block content %}default...{% endblock %}
     </main>
 
     <footer class="footer">

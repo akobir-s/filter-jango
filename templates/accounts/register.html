@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Register{% endblock title %}
+
+{% block content %}
+<h1>Register</h1>
+<form action="" method='post'>
+    {% csrf_token %}
+    {% if error %}
+        <p class='alert'>{{error}}</p>
+    {% endif %}
+    <label class="field__label" for="regiser">
+        <span>Username</span>
+        <input type="text" name="username" id="" placeholder='Enter ur username.. '>
+    </label> <br> <br>
+
+    <label class="field__label" for="regiser">
+        <span>Password</span>
+        <input type="password" name="password" id="" placeholder='Enter ur password.. '>
+    </label> <br> <br>
+
+    <label class="field__label" for="regiser">
+        <span>Confirm ur passwrod </span>
+        <input type="password" name="password2" id="" placeholder='Confrim ur password.. '>
+    </label> <br> <br>
+
+    <button type='submit'>Reegister</button>
+</form>
+{% endblock content %}
